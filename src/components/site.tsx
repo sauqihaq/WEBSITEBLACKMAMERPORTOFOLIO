@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ContactLinks } from "./contact-links";
+import { portfolioMedia } from "@/lib/portfolio-media";
 import { CoverMedia } from "./cover-media";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -244,16 +245,22 @@ export function WorkCard({
   index?: number;
   shop?: boolean;
 }) {
+  const { src, poster } = portfolioMedia(work.cover);
   return (
     <article className="work-card">
       <Link
         className="work-image"
         href={(shop ? "/shop/" : "/portfolio/") + work.slug}
       >
-        <CoverMedia
-          src={work.cover}
-          alt={work.title + " — " + work.category}
-        />
+        {src ? (
+          <CoverMedia
+            src={poster ?? src}
+            alt={work.title + " — " + work.category}
+          />
+        ) : (
+          <span className="work-pending">Media belum tersedia</span>
+        )}
+        {poster && <span className="work-play" aria-label="Video">▶</span>}
         <span className="work-category">{work.category}</span>
         <span className="image-arrow">
           <ArrowUpRight size={22} />

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { portfolioMedia } from "@/lib/portfolio-media";
 import { isVideoUrl } from "./cover-media";
 
 export type Slide = { url: string; type?: string; caption?: string };
@@ -15,12 +16,15 @@ export function MediaSlider({
   const [index, setIndex] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const touch = useRef<number | null>(null);
+  const media = slides.map((slide) => portfolioMedia(slide.url));
   const count = slides.length;
   const go = (i: number) => setIndex((i + count) % count);
   useEffect(() => {
     root.current
       ?.querySelectorAll("video")
-      .forEach((v, n) => (n === index ? undefined : v.pause()));
+      .forEach((v) => {
+        if (v.closest('[aria-hidden="true"]')) v.pause();
+      });
   }, [index]);
   if (!count) return null;
   const isVideo = (s: Slide) => s.type === "video" || isVideoUrl(s.url);
@@ -59,16 +63,17 @@ export function MediaSlider({
             >
               {isVideo(s) ? (
                 <video
-                  src={s.url}
+                  src={media[i].src}
+                  poster={media[i].poster}
                   controls
                   playsInline
-                  preload="metadata"
+                  preload={media[i].poster || i !== index ? "none" : "metadata"}
                   aria-label={s.caption || title + " " + (i + 1)}
                 />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={s.url}
+                  src={media[i].src}
                   alt={s.caption || title + " " + (i + 1)}
                   loading={i === 0 ? undefined : "lazy"}
                   draggable={false}
@@ -114,11 +119,11 @@ export function MediaSlider({
               aria-label={"Tampilkan media " + (i + 1)}
               onClick={() => setIndex(i)}
             >
-              {isVideo(s) ? (
-                <video src={s.url} muted preload="metadata" />
+              {isVideo(s) && !media[i].poster ? (
+                <video src={media[i].src} muted preload="metadata" />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.url} alt="" loading="lazy" draggable={false} />
+                <img src={media[i].poster ?? media[i].src} alt="" loading="lazy" draggable={false} />
               )}
             </button>
           ))}
